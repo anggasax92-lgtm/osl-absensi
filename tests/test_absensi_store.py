@@ -146,7 +146,7 @@ def test_cari_config():
 
 K_AYU = {"Nama": "Ayu", "Tipe": "Tetap", "Area Piket": "Area Gosok, Area Kamar Lipat Taplak",
          "Day Off": "Sabtu"}
-K_DANI = {"Nama": "Dani", "Tipe": "Freelance", "Area Piket": "", "Day Off": ""}
+K_ILHAM = {"Nama": "Ilham", "Tipe": "Freelance", "Area Piket": "", "Day Off": ""}
 
 
 def test_default_aturan_dari_nama():
@@ -154,7 +154,7 @@ def test_default_aturan_dari_nama():
     # Sheet lama: hanya 4 kolom, tanpa Tipe / Area Piket / Day Off
     w = s.ws(ab.SHEET_KARYAWAN, ["Nama", "PIN", "Lokasi", "Aktif"])
     w.update([["Ayu", "1111", "", "Ya"], ["Ami", "2222", "", "Ya"], ["Lukman", "3333", "", "Ya"],
-              ["Dani", "4444", "", "Ya"], ["Budi", "5555", "", "Ya"]], "A2")
+              ["Ilham", "4444", "", "Ya"], ["Budi", "5555", "", "Ya"]], "A2")
     s2 = ab.Store(s.sh)                                   # buka ulang: header diperluas otomatis
     ks = {k["Nama"]: k for k in s2.karyawan()}
     assert s2.ws(ab.SHEET_KARYAWAN, ab.HEAD_KARYAWAN).row_values(1) == ab.HEAD_KARYAWAN
@@ -162,8 +162,8 @@ def test_default_aturan_dari_nama():
     assert ab.area_piket(ks["Lukman"]) == ["Area Depan/Luar"]
     assert ab.area_piket(ks["Ami"]) == ["Area Mesin Cuci & Pengering"]
     assert [ab.day_off_idx(ks[n]) for n in ("Ayu", "Ami", "Lukman")] == [5, 0, 6]
-    assert ab.is_freelance(ks["Dani"]) and not ab.wajib_piket(ks["Dani"])
-    assert ab.day_off_idx(ks["Dani"]) is None
+    assert ab.is_freelance(ks["Ilham"]) and not ab.wajib_piket(ks["Ilham"])
+    assert ab.day_off_idx(ks["Ilham"]) is None
     assert ab.wajib_piket(ks["Budi"]) and ab.day_off_idx(ks["Budi"]) is None   # tak dikenal = tetap
     # nilai di Sheet menggantikan bawaan; '-' = sengaja kosong
     s2.simpan_karyawan([{"Nama": "Ayu", "PIN": "1", "Lokasi": "Semua", "Aktif": "Ya",
@@ -176,10 +176,10 @@ def test_day_off_kalender_dan_tukar():
     # Oktober 2026 punya 5 Sabtu (3,10,17,24,31) dan 4 Senin; Ayu libur Sabtu
     assert ab.jatah_day_off(K_AYU, 2026, 10) == 5
     assert ab.jatah_day_off({**K_AYU, "Day Off": "Senin"}, 2026, 10) == 4
-    assert ab.jatah_day_off(K_DANI, 2026, 10) == 0
+    assert ab.jatah_day_off(K_ILHAM, 2026, 10) == 0
     assert ab.status_jadwal(K_AYU, dt.date(2026, 10, 31)) == ab.OFF
     assert ab.status_jadwal(K_AYU, dt.date(2026, 10, 30)) == ab.KERJA
-    assert ab.status_jadwal(K_DANI, dt.date(2026, 10, 31)) == ab.KERJA      # freelance tanpa day off
+    assert ab.status_jadwal(K_ILHAM, dt.date(2026, 10, 31)) == ab.KERJA      # freelance tanpa day off
     # sakit Rabu 21 Okt, day off minggu itu (Sabtu 24 Okt) dipindah jadi hari kerja
     tukar = [{"Nama": "Ayu", "Tanggal Sakit": "2026-10-21", "Day Off Dipindah": "2026-10-24"}]
     assert ab.status_jadwal(K_AYU, dt.date(2026, 10, 21), tukar) == ab.SAKIT
@@ -194,7 +194,7 @@ def test_validasi_tukar():
     assert "day off biasa" in ab.validasi_tukar(K_AYU, d(2026, 10, 24), d(2026, 10, 24), [])
     assert "minggu yang sama" in ab.validasi_tukar(K_AYU, d(2026, 10, 21), d(2026, 10, 23), [])
     assert "minggu yang sama" in ab.validasi_tukar(K_AYU, d(2026, 10, 21), d(2026, 10, 31), [])
-    assert "freelance" in ab.validasi_tukar(K_DANI, d(2026, 10, 21), d(2026, 10, 24), [])
+    assert "freelance" in ab.validasi_tukar(K_ILHAM, d(2026, 10, 21), d(2026, 10, 24), [])
     ada = [{"Nama": "Ayu", "Tanggal Sakit": "2026-10-21", "Day Off Dipindah": "2026-10-24"}]
     assert "sudah" in ab.validasi_tukar(K_AYU, d(2026, 10, 21), d(2026, 10, 24), ada)
     # sakit kedua di minggu yang sama: tetap sah, tanpa day off yang dipindah
@@ -318,12 +318,12 @@ def test_masuk_tanpa_absen():
              {"Nama": "Ami", "_t": t("2026-10-28 08:10")},     # tidak absen -> tidak selesai
              {"Nama": "Ami", "_t": t("2026-10-28 09:00")},     # absen jam 09:20 -> selesai
              {"Nama": "Lukman", "_t": t("2026-10-28 09:50")},  # baru 10 menit -> berjalan
-             {"Nama": "Dani", "_t": t("2026-10-28 08:20")}]    # absen orang lain tidak dihitung
+             {"Nama": "Ilham", "_t": t("2026-10-28 08:20")}]    # absen orang lain tidak dihitung
     cat = [rec("Ayu", "IN", "2026-10-28 08:05"), rec("Ami", "IN", "2026-10-28 09:20"),
-           rec("Ayu", "OUT", "2026-10-28 08:55")]              # Clock Out Ayu bukan milik sesi Dani
+           rec("Ayu", "OUT", "2026-10-28 08:55")]              # Clock Out Ayu bukan milik sesi Ilham
     r = ab.masuk_tanpa_absen(masuk, cat, now)
     assert [(x["Nama"], x["Waktu"].strftime("%H:%M"), x["Status"]) for x in r] == [
-        ("Lukman", "09:50", "berjalan"), ("Ami", "09:00", "selesai"), ("Dani", "08:20", "tidak selesai"),
+        ("Lukman", "09:50", "berjalan"), ("Ami", "09:00", "selesai"), ("Ilham", "08:20", "tidak selesai"),
         ("Ami", "08:10", "tidak selesai"), ("Ayu", "08:00", "selesai")]
     # absen sebelum masuk atau setelah jendela tidak dihitung
     lewat = [rec("Ami", "IN", "2026-10-28 07:00"), rec("Ami", "IN", "2026-10-28 08:50")]

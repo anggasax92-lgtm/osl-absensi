@@ -154,7 +154,7 @@ DEFAULT_ATURAN = {
             "Day Off": "Sabtu"},
     "lukman": {"Tipe": TIPE_TETAP, "Area Piket": "Area Depan/Luar", "Day Off": "Minggu"},
     "ami": {"Tipe": TIPE_TETAP, "Area Piket": "Area Mesin Cuci & Pengering", "Day Off": "Senin"},
-    "dani": {"Tipe": TIPE_FREELANCE, "Area Piket": "", "Day Off": ""},
+    "ilham": {"Tipe": TIPE_FREELANCE, "Area Piket": "", "Day Off": ""},
     # akun uji superadmin: ikut piket supaya alurnya bisa dicoba, tanpa day off
     "superadmin": {"Tipe": TIPE_TETAP, "Area Piket": "Semua area (uji coba superadmin)",
                    "Day Off": ""},
