@@ -190,7 +190,7 @@ CHANGELOG = [
     {"version": "1.4", "date": "28 Okt 2026", "changes": [
         "Piket kebersihan: staff tetap wajib mengirim tepat 3 foto area piketnya sebelum bisa "
         "Clock Out.",
-        "Staff freelance (mis. Dani) tetap bisa Clock In / Clock Out tanpa piket.",
+        "Staff freelance (mis. Ilham) tetap bisa Clock In / Clock Out tanpa piket.",
         "Hari day off tampil di layar absen (Ayu Sabtu, Ami Senin, Lukman Minggu)."]},
     {"version": "1.3", "date": "22 Okt 2026", "changes": [
         "Ikon loading baru: mesin cuci yang sedang mencuci."]},
